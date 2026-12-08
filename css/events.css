@@ -77,6 +77,10 @@ section[id] { scroll-margin-top: 0; }
 .is-full .when-open { display: none !important; }
 .is-full .when-full { display: inline-flex !important; }
 .is-full p.when-full { display: block !important; }
+/* Closed state (data-closes passed): hides both open and waitlist controls. */
+.when-closed { display: none !important; }
+.is-closed .when-open, .is-closed .when-full { display: none !important; }
+.is-closed .when-closed { display: block !important; }
 
 /* Buttons */
 .btn {

@@ -5,16 +5,24 @@
 //   data-status-url="<url>"        the hub's status endpoint; when it reports
 //                                  no open spots, the page switches to waitlist
 //                                  mode by itself
-// Preview waitlist mode on any page by adding ?full to the URL.
+//   data-closes="<ISO time>"       registration cutoff; after it the page shows .when-closed
+// Preview waitlist mode on any page by adding ?full to the URL, closed mode with ?closed.
 (function () {
   var root = document.documentElement;
   root.classList.add("js");
+
+  // data-closes="<ISO time>": registration closes at that moment; the page shows its closed state
+  // (preview with ?closed). Checked on load and again at the cutoff if the page is still open.
+  var closesAt = Date.parse(root.getAttribute("data-closes") || "");
+  function closeNow() { root.classList.add("is-closed"); }
+  if (/[?&]closed\b/.test(location.search) || (closesAt && Date.now() >= closesAt)) closeNow();
+  else if (closesAt && closesAt - Date.now() < 2147483647) setTimeout(closeNow, closesAt - Date.now());
 
   var forced = root.getAttribute("data-full") === "true" || /[?&]full\b/.test(location.search);
   if (forced) root.classList.add("is-full");
   var statusUrl = root.getAttribute("data-status-url");
   var slug = root.getAttribute("data-event");
-  if (!forced && statusUrl && slug && window.fetch) {
+  if (!forced && !root.classList.contains("is-closed") && statusUrl && slug && window.fetch) {
     fetch(statusUrl + (statusUrl.indexOf("?") < 0 ? "?" : "&") + "slug=" + encodeURIComponent(slug))
       .then(function (r) { return r.json(); })
       .then(function (st) { if (st && st.full === true) { root.classList.add("is-full"); initWaitlist(); } })
