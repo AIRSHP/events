@@ -6,7 +6,9 @@
 //                                  no open spots, the page switches to waitlist
 //                                  mode by itself
 //   data-closes="<ISO time>"       registration cutoff; after it the page shows .when-closed
-// Preview waitlist mode on any page by adding ?full to the URL, closed mode with ?closed.
+//   data-ends="<ISO time>"         event end; after it the page shows .when-past instead
+// Preview waitlist mode on any page by adding ?full to the URL, closed mode with ?closed,
+// past mode with ?past.
 (function () {
   var root = document.documentElement;
   root.classList.add("js");
@@ -17,6 +19,12 @@
   function closeNow() { root.classList.add("is-closed"); }
   if (/[?&]closed\b/.test(location.search) || (closesAt && Date.now() >= closesAt)) closeNow();
   else if (closesAt && closesAt - Date.now() < 2147483647) setTimeout(closeNow, closesAt - Date.now());
+
+  // data-ends="<ISO time>": the event is over; the page shows its past state (preview with ?past).
+  var endsAt = Date.parse(root.getAttribute("data-ends") || "");
+  function pastNow() { root.classList.add("is-closed", "is-past"); }
+  if (/[?&]past\b/.test(location.search) || (endsAt && Date.now() >= endsAt)) pastNow();
+  else if (endsAt && endsAt - Date.now() < 2147483647) setTimeout(pastNow, endsAt - Date.now());
 
   var forced = root.getAttribute("data-full") === "true" || /[?&]full\b/.test(location.search);
   if (forced) root.classList.add("is-full");

@@ -81,6 +81,10 @@ section[id] { scroll-margin-top: 0; }
 .when-closed { display: none !important; }
 .is-closed .when-open, .is-closed .when-full { display: none !important; }
 .is-closed .when-closed { display: block !important; }
+/* Past state (data-ends passed): replaces the closed line. */
+.when-past { display: none !important; }
+.is-past .when-closed { display: none !important; }
+.is-past .when-past { display: block !important; }
 
 /* Buttons */
 .btn {
